@@ -1,0 +1,19 @@
+# secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# runtime data (SQLite: recipients, settings incl. token & PIN hash)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# misc
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db

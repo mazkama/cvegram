@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login · CVEgram</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo"><span class="logo-mark">✳</span>
+      <span><b class="logo-title" data-brand="name">CVEgram</b><span class="logo-sub" data-brand="tagline">Vulnerability Alert Station</span></span></span>
+  </header>
+  <main>
+    <div class="login-wrap">
+      <div class="card">
+        <div class="login-head">
+          <div class="eyebrow">✳ Akses admin</div>
+          <h1 class="display">Masuk<span class="accent-dot">.</span></h1>
+        </div>
+        <div class="login-body">
+          <div id="flash" class="flash err hidden mt"></div>
+          <form id="loginForm">
+            <label for="pw">Password / PIN</label>
+            <input id="pw" type="password" name="password" autocomplete="current-password" autofocus required placeholder="••••••">
+            <div class="dlg-foot"><button class="btn pink lg" id="btnLogin">Masuk ↗</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

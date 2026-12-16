@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pengaturan · CVEgram</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-mark">✳</span>
+      <span><b class="logo-title" data-brand="name">CVEgram</b><span class="logo-sub" data-brand="tagline">Vulnerability Alert Station</span></span></a>
+    <nav class="topnav">
+      <span class="chip"><i class="dot" id="liveDot"></i><span id="liveText">AUTO CHECK</span></span>
+      <a class="btn sm" href="/">Dashboard</a>
+      <a class="btn sm active ghost" href="/settings">Pengaturan</a>
+      <a class="btn sm" href="/guide">Panduan</a>
+      <button class="btn sm" data-action="logout">Keluar ↗</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="flash" class="flash toast hidden"></div>
+
+    <section class="hero-row">
+      <div class="card lime hero">
+        <div class="eyebrow">✳ Panel kontrol</div>
+        <h1 class="display">Pengaturan.<br>Tanpa sentuh .env<span class="accent-dot">.</span></h1>
+        <p>Semua perubahan di sini langsung aktif, tanpa restart. Nilai yang diatur di panel menimpa nilai dari
+          <code>.env</code>, dan bisa dikembalikan kapan saja lewat tombol <b>Reset ke .env</b>.</p>
+      </div>
+      <div class="card side">
+        <div class="eyebrow">Bot aktif</div>
+        <h2 class="title" id="setBotName">…</h2>
+        <p id="setBotState" class="muted">Memeriksa koneksi ke Telegram…</p>
+        <a class="btn pink lg" href="/">Ke dashboard ↗</a>
+      </div>
+    </section>
+
+    <div class="guide-grid section-gap">
+      <!-- Telegram -->
+      <form class="card set-card" id="fTelegram" autocomplete="off">
+        <div class="set-head"><h2><span class="tag">01</span>Telegram bot</h2><span class="src pill off">…</span></div>
+        <label for="s_tg_token">Bot token</label>
+        <div class="input-row">
+          <input id="s_tg_token" name="tg_token" type="password" spellcheck="false" autocomplete="off">
+          <button type="button" class="btn" data-reveal="s_tg_token">Lihat</button>
+        </div>
+        <div class="hint">Dapatkan dari <b>@BotFather</b> → <code>/newbot</code> atau <code>/token</code>. Kosongkan kalau tidak ingin mengganti.
+          Token baru dicek ke Telegram dulu sebelum disimpan.</div>
+        <div class="set-foot">
+          <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn blue" id="btnTestToken">Cek token</button>
+          <button type="submit" class="btn pink">Simpan</button>
+        </div>
+      </form>
+
+      <!-- NVD -->
+      <form class="card set-card" id="fNvd" autocomplete="off">
+        <div class="set-head"><h2><span class="tag">02</span>NVD API key</h2><span class="src pill off">…</span></div>
+        <label for="s_nvd_api_key">API key</label>
+        <div class="input-row">
+          <input id="s_nvd_api_key" name="nvd_api_key" type="password" spellcheck="false" autocomplete="off">
+          <button type="button" class="btn" data-reveal="s_nvd_api_key">Lihat</button>
+        </div>
+        <div class="hint">Opsional, gratis di <a href="https://nvd.nist.gov/developers/request-an-api-key" target="_blank" rel="noopener">nvd.nist.gov</a>.
+          Tanpa key: 5 request / 30 detik. Dengan key: 50 request / 30 detik, jadi lebih stabil.</div>
+        <div class="set-foot">
+          <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn pink">Simpan</button>
+        </div>
+      </form>
+
+      <!-- Schedule -->
+      <form class="card set-card" id="fSchedule">
+        <div class="set-head"><h2><span class="tag">03</span>Jadwal pengecekan</h2><span class="src pill off">…</span></div>
+        <label for="s_poll_interval_min">Cek tiap (menit)</label>
+        <input id="s_poll_interval_min" type="number" min="5" max="1440" step="1" required>
+        <div class="presets">
+          <button type="button" class="btn sm" data-preset="s_poll_interval_min:15">15 mnt</button>
+          <button type="button" class="btn sm" data-preset="s_poll_interval_min:30">30 mnt</button>
+          <button type="button" class="btn sm" data-preset="s_poll_interval_min:60">1 jam</button>
+          <button type="button" class="btn sm" data-preset="s_poll_interval_min:120">2 jam</button>
+        </div>
+        <div class="two-col">
+          <div>
+            <label for="s_initial_lookback_hours">Lookback awal (jam)</label>
+            <input id="s_initial_lookback_hours" type="number" min="0" max="720" step="0.5" required>
+            <div class="hint">Saat database masih kosong.</div>
+          </div>
+          <div>
+            <label for="s_max_per_run">Maks pesan / putaran</label>
+            <input id="s_max_per_run" type="number" min="1" max="500" step="1" required>
+            <div class="hint">Per penerima, anti-spam.</div>
+          </div>
+        </div>
+        <div class="set-foot">
+          <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn pink">Simpan</button>
+        </div>
+      </form>
+
+      <!-- Default filter -->
+      <form class="card set-card" id="fFilter">
+        <div class="set-head"><h2><span class="tag">04</span>Filter default</h2><span class="src pill off">…</span></div>
+        <p class="muted">Dipakai sebagai isian awal saat menambah penerima baru. Penerima yang sudah ada tidak berubah.</p>
+        <label for="s_default_min_cvss">Minimal skor CVSS</label>
+        <input id="s_default_min_cvss" type="number" min="0" max="10" step="0.1" required>
+        <div class="presets">
+          <button type="button" class="btn sm" data-preset="s_default_min_cvss:0">Semua</button>
+          <button type="button" class="btn sm yellow" data-preset="s_default_min_cvss:4">Medium+</button>
+          <button type="button" class="btn sm" data-preset="s_default_min_cvss:7">High+</button>
+          <button type="button" class="btn sm red" data-preset="s_default_min_cvss:9">Critical</button>
+        </div>
+        <label for="s_default_keywords">Kata kunci default</label>
+        <textarea id="s_default_keywords" placeholder="nginx, mysql, php, openssh"></textarea>
+        <label class="check"><input type="checkbox" id="s_default_include_unscored"> Kirim juga CVE yang belum ada skor</label>
+        <div class="set-foot">
+          <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn pink">Simpan</button>
+        </div>
+      </form>
+
+      <!-- Password -->
+      <form class="card set-card" id="fPassword" autocomplete="off">
+        <div class="set-head"><h2><span class="tag">05</span>Ganti PIN admin</h2></div>
+        <div id="pwWarn" class="flash err hidden mt">PIN saat ini masih tersimpan polos di <code>.env</code>.
+          Ganti dari sini agar disimpan sebagai hash (scrypt).</div>
+        <label for="s_pw_current">PIN / password lama</label>
+        <input id="s_pw_current" type="password" autocomplete="current-password" required>
+        <div class="two-col">
+          <div><label for="s_pw_next">PIN baru</label><input id="s_pw_next" type="password" autocomplete="new-password" minlength="6" required></div>
+          <div><label for="s_pw_confirm">Ulangi PIN baru</label><input id="s_pw_confirm" type="password" autocomplete="new-password" minlength="6" required></div>
+        </div>
+        <div class="hint">Minimal 6 karakter. Setelah diganti, sesi login di perangkat lain otomatis keluar.</div>
+        <div class="set-foot"><span class="spacer"></span><button type="submit" class="btn pink">Ganti PIN</button></div>
+      </form>
+
+      <!-- Session -->
+      <form class="card set-card" id="fSession">
+        <div class="set-head"><h2><span class="tag">06</span>Sesi login</h2><span class="src pill off">…</span></div>
+        <label for="s_session_hours">Lama sesi (jam)</label>
+        <input id="s_session_hours" type="number" min="1" max="720" step="1" required>
+        <div class="presets">
+          <button type="button" class="btn sm" data-preset="s_session_hours:1">1 jam</button>
+          <button type="button" class="btn sm" data-preset="s_session_hours:12">12 jam</button>
+          <button type="button" class="btn sm" data-preset="s_session_hours:168">7 hari</button>
+        </div>
+        <div class="hint">Berlaku untuk login berikutnya.</div>
+        <div class="set-foot">
+          <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn pink">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <form class="card set-card" id="fBrand">
+      <div class="set-head"><h2><span class="tag">07</span>Branding</h2><span class="src pill off">…</span></div>
+      <div class="two-col">
+        <div>
+          <label for="s_app_name">Nama aplikasi</label>
+          <input id="s_app_name" type="text" maxlength="40" required placeholder="CVEgram">
+          <div class="hint">Tampil di header, judul tab, dan pesan tes Telegram.</div>
+        </div>
+        <div>
+          <label for="s_app_tagline">Tagline</label>
+          <input id="s_app_tagline" type="text" maxlength="60" placeholder="Vulnerability Alert Station">
+          <div class="hint">Teks kecil di bawah nama. Boleh dikosongkan.</div>
+        </div>
+      </div>
+      <div class="set-foot">
+        <button type="button" class="linkish hidden" data-reset>Reset ke .env</button>
+        <span class="spacer"></span>
+        <button type="submit" class="btn pink">Simpan</button>
+      </div>
+    </form>
+
+    <section class="card panel">
+      <div class="panel-head"><h2><span class="tag">08</span>Info server</h2><span class="spacer"></span>
+        <span class="pill off">Read-only</span></div>
+      <div class="panel-body">
+        <table><tbody id="roRows"></tbody></table>
+        <p class="muted">Nilai ini hanya bisa diubah di file <code>.env</code>, lalu restart service
+          (<code>sudo systemctl restart cvegram</code>).</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+  <script src="/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[Unit]
+Description=NVD CVE -> Telegram notifier + web admin
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cvegram
+WorkingDirectory=/opt/cvegram
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning /opt/cvegram/server.js
+Restart=always
+RestartSec=30
+Environment=NODE_ENV=production
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/cvegram/data
+
+[Install]
+WantedBy=multi-user.target

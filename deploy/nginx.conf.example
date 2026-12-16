@@ -1,0 +1,27 @@
+# /etc/nginx/sites-available/cve-bot  (lalu: ln -s ke sites-enabled, nginx -t, systemctl reload nginx)
+# Set juga di .env: ADMIN_COOKIE_SECURE=true dan ADMIN_TRUST_PROXY=true
+server {
+    listen 80;
+    server_name cve.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name cve.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/cve.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/cve.example.com/privkey.pem;
+
+    # opsional: batasi panel hanya dari IP kantor / VPN
+    # allow 203.0.113.0/24;
+    # deny all;
+
+    location / {
+        proxy_pass http://127.0.0.1:8088;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}

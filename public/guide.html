@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panduan · CVEgram</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-mark">✳</span>
+      <span><b class="logo-title" data-brand="name">CVEgram</b><span class="logo-sub" data-brand="tagline">Vulnerability Alert Station</span></span></a>
+    <nav class="topnav">
+      <span class="chip"><i class="dot" id="liveDot"></i><span id="liveText">AUTO CHECK</span></span>
+      <a class="btn sm" href="/">Dashboard</a>
+      <a class="btn sm" href="/settings">Pengaturan</a>
+      <a class="btn sm active ghost" href="/guide">Panduan</a>
+      <button class="btn sm" data-action="logout">Keluar ↗</button>
+    </nav>
+  </header>
+
+  <main id="guide">
+    <div id="flash" class="flash toast hidden"></div>
+    <section class="hero-row">
+      <div class="card lime hero">
+        <div class="eyebrow">✳ Panduan cepat</div>
+        <h1 class="display">Pasang sekali.<br>Alert jalan terus<span class="accent-dot">.</span></h1>
+        <p>Bot mengecek database <b>NVD (nvd.nist.gov)</b> tiap <b id="interval">30</b> menit dan mengirim CVE baru ke semua
+          penerima. Tiap penerima punya filter sendiri.</p>
+      </div>
+      <div class="card side">
+        <div class="eyebrow">Nama bot kamu</div>
+        <h2 class="title"><span class="botname">@NamaBotKamu</span></h2>
+        <p class="muted">Cari nama ini di Telegram saat menambahkan bot ke group atau channel.</p>
+        <a class="btn pink lg" href="/">Ke dashboard ↗</a>
+      </div>
+    </section>
+
+    <div class="guide-grid section-gap">
+      <div class="card">
+        <h2><span class="tag">A</span>Kirim ke group</h2>
+        <ol class="steps">
+          <li>Buka group di Telegram → <b>Add members</b> → cari <b class="botname">@NamaBotKamu</b> → tambahkan.</li>
+          <li>Kalau di group hanya admin yang boleh kirim pesan, jadikan bot <b>admin</b> (izin <i>Post messages</i> cukup).</li>
+          <li>Kirim pesan di group: <code>/start<span class="botname">@NamaBotKamu</span></code></li>
+          <li>Di Dashboard klik <b>🔍 Deteksi chat</b> → <b>+ Tambahkan</b>.</li>
+          <li>Atur filter (mis. CVSS ≥ 7) → <b>Simpan</b>.</li>
+          <li>Klik <b>Tes</b>. Kalau pesan tes masuk ke group, berarti sudah beres. ✅</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2><span class="tag">B</span>Topic tertentu (Topics)</h2>
+        <ol class="steps">
+          <li>Lakukan langkah A, tapi kirim <code>/start<span class="botname">@NamaBotKamu</span></code> <b>di dalam topic</b> tujuan.</li>
+          <li>Di <b>🔍 Deteksi chat</b> akan muncul baris dengan kolom <b>Topic</b> terisi → <b>+ Tambahkan</b>.</li>
+          <li>Manual: klik kanan pesan di topic → <b>Copy Message Link</b> → <code>t.me/c/123456/<b>45</b>/678</code>.
+            Topic ID = <b>45</b>, Chat ID = <code>-100123456</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2><span class="tag">C</span>Kirim ke channel</h2>
+        <ol class="steps">
+          <li>Channel → <b>Administrators</b> → <b>Add admin</b> → pilih bot → izinkan <b>Post messages</b>.</li>
+          <li>Posting apa saja di channel, lalu <b>🔍 Deteksi chat</b> → <b>+ Tambahkan</b>.</li>
+          <li>Channel publik juga bisa ditambah manual dengan Chat ID <code>@usernamechannel</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2><span class="tag">D</span>Chat pribadi (orang)</h2>
+        <ol class="steps">
+          <li>Orang tersebut membuka <b class="botname">@NamaBotKamu</b> lalu menekan <b>Start</b>. Bot tidak bisa memulai chat duluan.</li>
+          <li><b>🔍 Deteksi chat</b> → <b>+ Tambahkan</b> (jenis: Chat pribadi).</li>
+        </ol>
+      </div>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head"><h2><span class="tag">E</span>Kelola penerima (CRUD)</h2></div>
+      <div class="panel-body">
+        <table>
+          <tr><th>Mau apa</th><th>Caranya (di Dashboard)</th></tr>
+          <tr><td>Tambah</td><td><b>🔍 Deteksi chat</b> → <b>+ Tambahkan</b>, atau <b>+ Tambah manual</b></td></tr>
+          <tr><td>Ubah filter / nama</td><td><b>Edit</b></td></tr>
+          <tr><td>Jeda sementara</td><td><b>Nonaktifkan</b> (data tetap tersimpan)</td></tr>
+          <tr><td>Hapus</td><td><b>Hapus</b> → konfirmasi</td></tr>
+          <tr><td>Cek koneksi</td><td><b>Tes</b></td></tr>
+          <tr><td>Cek CVE sekarang</td><td><b>↻ Cek sekarang</b></td></tr>
+        </table>
+        <p class="muted">Penerima baru hanya menerima CVE yang terbit <b>setelah</b> ditambahkan, bukan CVE lama.</p>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>Contoh filter</h2></div>
+      <div class="panel-body">
+        <table>
+          <tr><th>Kebutuhan</th><th>Min CVSS</th><th>Kata kunci</th></tr>
+          <tr><td>Semua yang kritis</td><td>9</td><td>—</td></tr>
+          <tr><td>Tim infra: High+ untuk stack sendiri</td><td>7</td><td><code>nginx, mysql, redis, openssh, ubuntu</code></td></tr>
+          <tr><td>Tim web: semua tingkat untuk PHP/WordPress</td><td>0</td><td><code>php, wordpress, laravel</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>Kalau ada masalah</h2></div>
+      <div class="panel-body">
+        <table>
+          <tr><th>Pesan error</th><th>Artinya / solusinya</th></tr>
+          <tr><td><code>TELEGRAM_BOT_TOKEN belum di-set</code></td><td>Isi token dari @BotFather di file <code>.env</code>, lalu restart service.</td></tr>
+          <tr><td><code>chat not found</code></td><td>Chat ID salah, atau bot belum dimasukkan ke group/channel.</td></tr>
+          <tr><td><code>bot was kicked</code> / <code>not a member</code></td><td>Bot dikeluarkan. Masukkan lagi, lalu <b>Edit</b> → <b>Simpan</b> agar error hilang.</td></tr>
+          <tr><td><code>bot can't initiate conversation</code></td><td>Chat pribadi: orangnya harus tekan <b>Start</b> di bot dulu.</td></tr>
+          <tr><td><code>not enough rights</code></td><td>Jadikan bot admin (channel) atau izinkan anggota mengirim pesan.</td></tr>
+          <tr><td><code>message thread not found</code></td><td>Topic ID salah atau topic sudah dihapus.</td></tr>
+          <tr><td>Group di-upgrade ke supergroup</td><td>Ditangani otomatis: Chat ID diperbarui sendiri.</td></tr>
+          <tr><td>Deteksi chat kosong</td><td>@BotFather → <code>/setprivacy</code> → pilih bot → <b>Disable</b>, lalu kirim pesan lagi.</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

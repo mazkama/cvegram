@@ -1,0 +1,16 @@
+services:
+  cve-bot:
+    build: .
+    image: cvegram:latest
+    container_name: cvegram
+    restart: unless-stopped
+    environment:
+      # di dalam container harus 0.0.0.0; akses dari luar tetap dibatasi oleh "ports" di bawah
+      ADMIN_BIND: 0.0.0.0
+      DB_FILE: /app/data/cvegram.db
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./data:/app/data
+    ports:
+      # hanya bisa diakses dari server itu sendiri (pakai nginx / SSH tunnel untuk dari luar)
+      - "127.0.0.1:8088:8088"

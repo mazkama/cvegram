@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard · CVEgram</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-mark">✳</span>
+      <span><b class="logo-title" data-brand="name">CVEgram</b><span class="logo-sub" data-brand="tagline">Vulnerability Alert Station</span></span></a>
+    <nav class="topnav">
+      <span class="chip"><i class="dot" id="liveDot"></i><span id="liveText">AUTO CHECK</span></span>
+      <a class="btn sm active ghost" href="/">Dashboard</a>
+      <a class="btn sm" href="/settings">Pengaturan</a>
+      <a class="btn sm" href="/guide">Panduan</a>
+      <button class="btn sm" data-action="logout">Keluar ↗</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="flash" class="flash toast hidden"></div>
+
+    <section class="hero-row">
+      <div class="card lime hero">
+        <div class="eyebrow">✳ Radar kerentanan</div>
+        <h1 class="display">CVE baru.<br>Langsung ke grup<span class="accent-dot">.</span></h1>
+        <p>Bot mengecek NVD tiap <b id="interval">30</b> menit, lalu mengirim CVE yang cocok dengan filter
+          masing-masing penerima ke Telegram.</p>
+      </div>
+      <div class="card side">
+        <div class="eyebrow">Cek manual</div>
+        <h2 class="title">Tarik CVE<span class="accent-dot g">.</span></h2>
+        <p class="muted">Tidak perlu menunggu jadwal berikutnya. Hasilnya muncul di status di bawah.</p>
+        <button class="btn pink lg" id="btnPoll">↻ Cek sekarang</button>
+      </div>
+    </section>
+
+    <section class="card panel section-gap">
+      <div class="panel-head"><h2>Status</h2></div>
+      <div class="panel-body">
+        <div class="stats">
+          <div class="stat"><b>Bot Telegram</b><span id="stBot">…</span></div>
+          <div class="stat"><b>Cek terakhir</b><span id="stLast">…</span></div>
+          <div class="stat"><b>Hasil</b><span id="stResult">…</span></div>
+          <div class="stat"><b>Cek berikutnya</b><span id="stNext">…</span></div>
+        </div>
+        <div id="stError" class="flash err hidden mt"></div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Penerima</h2><span id="chatCount" class="badge">0</span>
+        <span class="spacer"></span>
+        <button class="btn sm blue" id="btnDetect">🔍 Deteksi chat</button>
+        <button class="btn sm lime" id="btnAdd">+ Tambah manual</button>
+      </div>
+      <div class="panel-body">
+        <div id="chatEmpty" class="empty hidden">
+          <div class="empty-ico">✉</div>
+          <b>Belum ada penerima</b>
+          <span class="muted">Baca <a href="/guide">Panduan</a>, lalu klik <b>Deteksi chat</b> atau <b>Tambah manual</b>.</span>
+        </div>
+        <table id="chatTable" class="hidden">
+          <thead><tr><th>Nama</th><th>Chat ID</th><th>Filter</th><th>Status</th><th class="hide-sm">Terkirim</th><th>Aksi</th></tr></thead>
+          <tbody id="chatRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>Pengiriman terakhir</h2></div>
+      <div class="panel-body">
+        <div id="histEmpty" class="empty">
+          <div class="empty-ico">🛡</div>
+          <b>Belum ada CVE dikirim</b>
+          <span class="muted">Riwayat 30 pengiriman terakhir akan tampil di sini.</span>
+        </div>
+        <table id="histTable" class="hidden">
+          <thead><tr><th>Waktu</th><th>CVE</th><th>Severity</th><th>Ke</th></tr></thead>
+          <tbody id="histRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- add / edit recipient -->
+  <dialog id="chatDialog">
+    <div class="dlg-head"><h1 id="chatDialogTitle">Tambah penerima</h1></div>
+    <form id="chatForm" class="dlg-body" method="dialog">
+      <div id="formError" class="flash err hidden mt"></div>
+
+      <label for="f_name">Nama</label>
+      <input id="f_name" name="name" type="text" placeholder="mis. Tim SysAdmin">
+
+      <label for="f_chat_id">Chat ID</label>
+      <input id="f_chat_id" name="chat_id" type="text" required placeholder="-1001234567890">
+      <div class="hint">Group/channel diawali <code>-100</code>. Channel publik boleh pakai <code>@username</code>.</div>
+
+      <label for="f_kind">Jenis</label>
+      <select id="f_kind" name="kind"></select>
+
+      <label for="f_thread_id">Topic ID (opsional)</label>
+      <input id="f_thread_id" name="thread_id" type="text" placeholder="kosongkan jika tanpa Topics">
+      <div class="hint">Dari link pesan <code>t.me/c/123456/<b>45</b>/678</code> → topic ID = 45.</div>
+
+      <label for="f_min_cvss">Minimal skor CVSS</label>
+      <input id="f_min_cvss" name="min_cvss" type="number" min="0" max="10" step="0.1">
+      <div class="hint">0 = semua · 4 = Medium+ · 7 = High &amp; Critical · 9 = Critical saja</div>
+
+      <label for="f_keywords">Kata kunci (opsional)</label>
+      <textarea id="f_keywords" name="keywords" placeholder="nginx, mysql, php, openssh"></textarea>
+      <div class="hint">Pisahkan dengan koma. Kalau diisi, hanya CVE yang menyebut salah satunya yang dikirim.</div>
+
+      <label class="check"><input type="checkbox" name="include_unscored" id="f_include_unscored"> Kirim juga CVE yang belum ada skor</label>
+      <label class="check"><input type="checkbox" name="enabled" id="f_enabled"> Aktif</label>
+
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close>Batal</button>
+        <button type="submit" class="btn pink" id="btnSave">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- detect chats -->
+  <dialog id="detectDialog" class="wide">
+    <div class="dlg-head"><h1>Deteksi chat</h1></div>
+    <div class="dlg-body">
+      <p class="muted">Chat yang mengirim pesan ke bot <b class="botname">@NamaBotKamu</b> dalam 24 jam terakhir.
+        Belum muncul? Kirim <code>/start<span class="botname">@NamaBotKamu</span></code> di group/topic tujuan, lalu klik Muat ulang.</p>
+      <div id="detectBody">Memuat…</div>
+      <div class="dlg-foot">
+        <button type="button" class="btn blue" id="btnDetectReload">↻ Muat ulang</button>
+        <button type="button" class="btn" data-close>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
